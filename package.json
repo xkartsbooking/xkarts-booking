@@ -1,0 +1,9 @@
+{
+  "name": "xkarts-netlify",
+  "description": "Xtreme Karts booking site - static page + Netlify Functions + Netlify Blobs",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

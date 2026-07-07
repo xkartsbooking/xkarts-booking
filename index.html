@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xtreme Karts & Leisure - Booking</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif; background: #ffffff; color: #1a1a1a; }
+        .header { padding: 40px 20px; text-align: center; border-bottom: 1px solid #f0f0f0; }
+        .header h1 { font-size: 32px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .header p { font-size: 14px; color: #999; }
+        .container { max-width: 700px; margin: 0 auto; padding: 60px 20px; }
+        .step-indicator { display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 50px; }
+        .step-dot { width: 40px; height: 40px; border-radius: 50%; background: #f5f5f5; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #999; transition: all 0.3s; }
+        .step-dot.active { background: #0099FF; color: white; }
+        .step-line { width: 40px; height: 2px; background: #f5f5f5; }
+        .step-line.active { background: #0099FF; }
+        .step { display: none; animation: fadeIn 0.3s ease-in; }
+        .step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .step-title { font-size: 28px; font-weight: 700; margin-bottom: 40px; }
+        .step-title .step-label { font-size: 13px; color: #999; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; display: block; }
+        .service-tabs { display: flex; gap: 8px; margin-bottom: 40px; flex-wrap: wrap; }
+        .service-tab { padding: 10px 16px; border: 1px solid #f0f0f0; background: white; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; color: #666; transition: all 0.2s; }
+        .service-tab:hover { border-color: #0099FF; color: #0099FF; background: #f9fbff; }
+        .service-tab.active { background: #0099FF; color: white; border-color: #0099FF; }
+        .section-title { font-size: 14px; font-weight: 700; margin-bottom: 16px; margin-top: 30px; }
+        .section-title:first-of-type { margin-top: 0; }
+        .quantity-buttons, .packages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 10px; margin-bottom: 30px; }
+        .quantity-btn, .package-card { padding: 14px; border: 2px solid #f0f0f0; background: white; border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.2s; font-size: 12px; font-weight: 600; }
+        .quantity-btn:hover, .package-card:hover { border-color: #0099FF; background: #f9fbff; }
+        .quantity-btn.active, .package-card.active { background: #0099FF; color: white; border-color: #0099FF; }
+        .package-name { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+        .package-price { font-size: 16px; font-weight: 700; }
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+        .calendar-header h3 { font-size: 14px; font-weight: 700; }
+        .calendar-nav { display: flex; gap: 8px; }
+        .calendar-nav button { width: 32px; height: 32px; border: 1px solid #f0f0f0; background: white; border-radius: 6px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+        .calendar-nav button:hover { border-color: #0099FF; color: #0099FF; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 40px; }
+        .calendar-day-header { text-align: center; font-size: 10px; font-weight: 700; color: #999; padding: 8px 0; text-transform: uppercase; }
+        .calendar-day { aspect-ratio: 1; border: 1px solid #f0f0f0; background: white; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; transition: all 0.2s; }
+        .calendar-day:hover:not(.unavailable) { border-color: #0099FF; background: #f9fbff; }
+        .calendar-day.selected { background: #0099FF; color: white; border-color: #0099FF; }
+        .calendar-day.other-month { color: #e0e0e0; pointer-events: none; }
+        .calendar-day.unavailable { color: #e0e0e0; cursor: not-allowed; pointer-events: none; }
+        .times-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; margin-bottom: 40px; }
+        .time-btn { padding: 12px 10px; border: 2px solid #f0f0f0; background: white; border-radius: 8px; cursor: pointer; font-size: 11px; font-weight: 600; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+        .time-btn:hover:not(.unavailable) { border-color: #0099FF; background: #f9fbff; }
+        .time-btn.active { background: #0099FF; color: white; border-color: #0099FF; }
+        .time-btn.unavailable { color: #e0e0e0; cursor: not-allowed; background: #f9f9f9; }
+        .time-availability { font-size: 9px; opacity: 0.7; }
+        .time-availability.urgent { color: #dc3545; font-weight: 700; }
+        .contact-form { background: #f9fbff; padding: 30px; border-radius: 12px; margin-bottom: 40px; border: 1px solid #e8f0ff; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+        .form-group input { width: 100%; padding: 12px; border: 1px solid #e8e8e8; border-radius: 8px; font-size: 13px; }
+        .form-group input:focus { outline: none; border-color: #0099FF; box-shadow: 0 0 0 3px rgba(0,153,255,0.1); }
+        .summary-box { background: #f9fbff; padding: 20px; border-radius: 12px; border: 1px solid #e8f0ff; margin-bottom: 30px; }
+        .summary-item { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #e8f0ff; }
+        .summary-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .summary-label { color: #666; }
+        .summary-value { font-weight: 600; }
+        .price-display { background: white; padding: 20px; border-radius: 12px; border: 1px solid #f0f0f0; margin-bottom: 30px; }
+        .price-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+        .price-row.total { border-top: 1px solid #f0f0f0; padding-top: 10px; font-size: 16px; font-weight: 700; color: #0099FF; margin-bottom: 0; }
+        .button-group { display: flex; gap: 12px; margin-bottom: 20px; }
+        .btn { flex: 1; padding: 14px; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .btn-secondary { background: white; border: 1px solid #f0f0f0; color: #666; }
+        .btn-secondary:hover { border-color: #0099FF; color: #0099FF; background: #f9fbff; }
+        .btn-primary { background: #0099FF; color: white; }
+        .btn-primary:hover { background: #0077cc; }
+        .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+        #paypal-button-container { margin-bottom: 16px; min-height: 45px; }
+        .pay-processing { text-align: center; font-size: 13px; color: #666; padding: 16px; display: none; }
+        .error { color: #dc3545; font-size: 12px; margin-top: 12px; margin-bottom: 20px; padding: 12px; background: #fff5f5; border-radius: 6px; border: 1px solid #ffdddd; }
+        .confirmation-page { text-align: center; }
+        .confirmation-icon { font-size: 60px; margin-bottom: 20px; }
+        .confirmation-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+        .confirmation-subtitle { font-size: 14px; color: #666; margin-bottom: 40px; }
+        .confirmation-details { background: #f9fbff; padding: 30px; border-radius: 12px; border: 1px solid #e8f0ff; margin-bottom: 40px; text-align: left; }
+        .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e8f0ff; font-size: 13px; }
+        .detail-row:last-child { border-bottom: none; }
+        .detail-label { color: #666; }
+        .detail-value { font-weight: 600; }
+        .detail-row.total { border-top: 2px solid #e8f0ff; padding-top: 12px; font-size: 16px; }
+        .detail-row.total .detail-label { font-weight: 700; }
+        .detail-row.total .detail-value { color: #0099FF; font-size: 20px; }
+        .email-confirmation { background: #f0f9ff; border: 1px solid #e0f0ff; padding: 16px; border-radius: 8px; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .email-confirmation strong { color: #0099FF; }
+        .next-steps { background: #f5f5f5; padding: 20px; border-radius: 12px; margin-bottom: 30px; text-align: left; }
+        .next-steps h4 { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+        .next-steps p { font-size: 12px; color: #666; line-height: 1.8; margin-bottom: 8px; }
+        .new-booking-btn, .retry-btn { width: 100%; padding: 14px; background: #0099FF; color: white; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+        .new-booking-btn:hover, .retry-btn:hover { background: #0077cc; }
+        .error-page { text-align: center; }
+        .error-icon { font-size: 60px; margin-bottom: 20px; }
+        .error-title { font-size: 28px; font-weight: 700; margin-bottom: 8px; color: #dc3545; }
+        .error-message { font-size: 14px; color: #666; margin-bottom: 40px; background: #fff5f5; padding: 20px; border-radius: 12px; border: 1px solid #ffdddd; }
+        @media (max-width: 600px) {
+            .container { padding: 40px 20px; }
+            .step-title { font-size: 20px; }
+            .times-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Xtreme Karts &amp; Leisure</h1>
+        <p>Book your racing experience</p>
+    </div>
+
+    <div class="container">
+        <div class="step-indicator">
+            <div class="step-dot active" id="dot1">1</div><div class="step-line" id="line1"></div>
+            <div class="step-dot" id="dot2">2</div><div class="step-line" id="line2"></div>
+            <div class="step-dot" id="dot3">3</div><div class="step-line" id="line3"></div>
+            <div class="step-dot" id="dot4">4</div>
+        </div>
+
+        <div class="step active" id="step1">
+            <h2 class="step-title"><span class="step-label">Step 1 of 4</span> Choose your experience</h2>
+            <div class="service-tabs" id="serviceTabs"></div>
+            <h3 class="section-title">How many people are racing?</h3>
+            <div class="quantity-buttons" id="quantityButtons"></div>
+            <h3 class="section-title">How many races?</h3>
+            <div class="packages-grid" id="packages"></div>
+            <div class="button-group"><button class="btn btn-primary" onclick="nextStep()" disabled id="step1Btn">Continue</button></div>
+        </div>
+
+        <div class="step" id="step2">
+            <h2 class="step-title"><span class="step-label">Step 2 of 4</span> Select your date</h2>
+            <div class="calendar-header"><h3 id="monthYear"></h3><div class="calendar-nav"><button onclick="prevMonth()">&lsaquo;</button><button onclick="nextMonth()">&rsaquo;</button></div></div>
+            <div class="calendar-grid" id="calendar"></div>
+            <div class="button-group"><button class="btn btn-secondary" onclick="prevStep()">Back</button><button class="btn btn-primary" onclick="nextStep()" disabled id="step2Btn">Continue</button></div>
+        </div>
+
+        <div class="step" id="step3">
+            <h2 class="step-title"><span class="step-label">Step 3 of 4</span> Select your time</h2>
+            <div class="times-grid" id="times"></div>
+            <div class="button-group"><button class="btn btn-secondary" onclick="prevStep()">Back</button><button class="btn btn-primary" onclick="nextStep()" disabled id="step3Btn">Continue</button></div>
+        </div>
+
+        <div class="step" id="step4">
+            <h2 class="step-title"><span class="step-label">Step 4 of 4</span> Complete your booking</h2>
+            <div class="summary-box">
+                <div class="summary-item"><span class="summary-label">Experience:</span><span class="summary-value" id="sumService">-</span></div>
+                <div class="summary-item"><span class="summary-label">Date:</span><span class="summary-value" id="sumDate">-</span></div>
+                <div class="summary-item"><span class="summary-label">Time:</span><span class="summary-value" id="sumTime">-</span></div>
+                <div class="summary-item"><span class="summary-label">Racers:</span><span class="summary-value" id="sumRacers">-</span></div>
+            </div>
+            <div class="contact-form">
+                <div class="form-group"><label>Full name</label><input type="text" id="name" placeholder="John Doe"></div>
+                <div class="form-group"><label>Email</label><input type="email" id="email" placeholder="john@example.com"></div>
+                <div class="form-group"><label>Phone</label><input type="tel" id="phone" placeholder="08 7086 6666"></div>
+            </div>
+            <div class="price-display">
+                <div class="price-row"><span>Price per racer:</span><span id="pricePerRacer">$0.00</span></div>
+                <div class="price-row"><span>Number of racers:</span><span id="priceRacers">1</span></div>
+                <div class="price-row"><span>Subtotal:</span><span id="subtotal">$0.00</span></div>
+                <div class="price-row"><span>Card/PayPal fee (2.6% + $0.20):</span><span id="fee">$0.00</span></div>
+                <div class="price-row total"><span>Total:</span><span id="total">$0.00</span></div>
+            </div>
+            <div id="error" class="error" style="display: none;"></div>
+            <div id="paypal-button-container"></div>
+            <div class="pay-processing" id="payProcessing">Processing your payment, please wait...</div>
+            <div class="button-group"><button class="btn btn-secondary" onclick="prevStep()">Back</button></div>
+        </div>
+
+        <div class="step" id="confirmationStep">
+            <div class="confirmation-page">
+                <div class="confirmation-icon">&#9989;</div>
+                <h2 class="confirmation-title">Booking confirmed!</h2>
+                <p class="confirmation-subtitle">Your booking has been successfully paid</p>
+                <div class="confirmation-details">
+                    <div class="detail-row"><span class="detail-label">Booking reference</span><span class="detail-value" id="confOrderNum">#12345</span></div>
+                    <div class="detail-row"><span class="detail-label">Experience</span><span class="detail-value" id="confService">-</span></div>
+                    <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value" id="confDate">-</span></div>
+                    <div class="detail-row"><span class="detail-label">Time</span><span class="detail-value" id="confTime">-</span></div>
+                    <div class="detail-row"><span class="detail-label">Racers</span><span class="detail-value" id="confRacers">-</span></div>
+                    <div class="detail-row total"><span class="detail-label">Total paid</span><span class="detail-value" id="confTotal">$0.00</span></div>
+                </div>
+                <div class="email-confirmation">&#128231; A confirmation email has been sent to <strong id="confEmail">email@example.com</strong> with all booking details.</div>
+                <div class="next-steps">
+                    <h4>What happens next?</h4>
+                    <p>&#9989; <strong>Check your email</strong> &ndash; Your booking confirmation and receipt have been sent</p>
+                    <p>&#128205; <strong>Arrive 10 minutes early</strong> &ndash; This helps us get you checked in quickly</p>
+                    <p>&#129418; <strong>Bring a valid ID</strong> &ndash; Required for all participants</p>
+                    <p>&#128085; <strong>Wear comfortable clothing</strong> &ndash; Suitable for an active racing experience</p>
+                    <p style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #ddd;"><strong>Questions?</strong> Call us: <strong>08 7086 6666</strong></p>
+                </div>
+                <button class="new-booking-btn" onclick="window.location.href=window.location.pathname">Make another booking</button>
+            </div>
+        </div>
+
+        <div class="step" id="errorStep">
+            <div class="error-page">
+                <div class="error-icon">&#10060;</div>
+                <h2 class="error-title">Payment not completed</h2>
+                <div class="error-message" id="errorMessage">Your payment was not completed. Please try again.</div>
+                <button class="retry-btn" onclick="showStep(4)">Try again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const services = {
+            0: { name: 'Adult Kart', packages: [{name:'1 Race',price:35},{name:'2 Races',price:65},{name:'3 Races',price:90}] },
+            1: { name: 'Junior Kart', packages: [{name:'1 Race',price:35},{name:'2 Races',price:65},{name:'3 Races',price:90}] },
+            2: { name: 'Dual Karts', packages: [{name:'1 Race',price:35},{name:'2 Races',price:65},{name:'3 Races',price:90}] },
+            3: { name: 'Grand Prix', packages: [{name:'Grand Prix',price:85},{name:'Max Grand Prix',price:100}] },
+            4: { name: 'Private Track', packages: [{name:'30 min',price:650},{name:'60 min',price:1190},{name:'90 min',price:1600},{name:'2 hrs',price:2000}] },
+            5: { name: 'Birthday Party', packages: [{name:'Mini',price:167},{name:'Medium',price:320},{name:'Large',price:480}] }
+        };
+        const hours = {0:{o:11,c:19},1:{o:11,c:19},2:{o:11,c:19},3:{o:11,c:19},4:{o:11,c:19},5:{o:11,c:22},6:{o:10,c:20}};
+        const MAX_SPOTS = 12;
+
+        let state = { service:0, pkg:null, price:0, racers:1, date:null, time:null };
+        let currentMonth = new Date();
+        let slots = {};
+        let currentStep = 1;
+        let paypalRendered = false;
+        let payErrorShown = false;
+
+        function val(id){ return document.getElementById(id).value.trim(); }
+
+        window.addEventListener('load', async () => {
+            renderServices(); renderQuantity(); renderPackages(); renderCalendar(); updatePrice();
+            try {
+                const cfg = await (await fetch('/api/config')).json();
+                if (cfg.clientId) {
+                    const sc = document.createElement('script');
+                    sc.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(cfg.clientId) + '&currency=' + encodeURIComponent(cfg.currency || 'AUD') + '&intent=capture';
+                    sc.onload = renderPayPalButtons;
+                    sc.onerror = () => { document.getElementById('paypal-button-container').textContent = 'Payment is temporarily unavailable.'; };
+                    document.head.appendChild(sc);
+                } else {
+                    document.getElementById('paypal-button-container').textContent = 'Payment is not configured yet.';
+                }
+            } catch(e) { console.error('config load failed', e); }
+        });
+
+        function showStep(n) {
+            currentStep = n;
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            if (n === 'error') document.getElementById('errorStep').classList.add('active');
+            else if (n === 'confirmation') document.getElementById('confirmationStep').classList.add('active');
+            else {
+                document.getElementById('step' + n).classList.add('active');
+                document.querySelectorAll('.step-dot').forEach((d,i)=>{ d.classList.remove('active'); if (i+1 <= n) d.classList.add('active'); });
+                document.querySelectorAll('.step-line').forEach((l,i)=>{ l.classList.remove('active'); if (i < n-1) l.classList.add('active'); });
+            }
+            if (n === 4) updateSummary();
+            window.scrollTo(0,0);
+        }
+        function errorPage(msg){ showStep('error'); document.getElementById('errorMessage').textContent = msg; }
+        function nextStep() {
+            if (currentStep === 1 && !state.pkg) return;
+            if (currentStep === 2 && !state.date) return;
+            if (currentStep === 3 && !state.time) return;
+            showStep(currentStep + 1);
+        }
+        function prevStep() { if (currentStep > 1) showStep(currentStep - 1); }
+
+        function renderServices() {
+            const bar = document.getElementById('serviceTabs'); bar.innerHTML = '';
+            Object.keys(services).forEach(i => {
+                const btn = document.createElement('button');
+                btn.className = 'service-tab' + (i == state.service ? ' active' : '');
+                btn.textContent = services[i].name;
+                btn.onclick = () => { state.service = parseInt(i); state.pkg = null; state.price = 0; renderServices(); renderPackages(); updatePrice(); check1(); };
+                bar.appendChild(btn);
+            });
+        }
+        function renderQuantity() {
+            const div = document.getElementById('quantityButtons'); div.innerHTML = '';
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'quantity-btn' + (state.racers === i ? ' active' : '');
+                btn.textContent = i;
+                btn.onclick = () => { state.racers = i; renderQuantity(); updatePrice(); check1(); if (state.date) renderTimes(); };
+                div.appendChild(btn);
+            }
+        }
+        function renderPackages() {
+            const grid = document.getElementById('packages'); grid.innerHTML = '';
+            services[state.service].packages.forEach(pkg => {
+                const card = document.createElement('button');
+                card.className = 'package-card' + (state.pkg === pkg.name ? ' active' : '');
+                card.onclick = () => { state.pkg = pkg.name; state.price = pkg.price; renderPackages(); updatePrice(); check1(); };
+                card.innerHTML = '<div class="package-name">' + pkg.name + '</div><div class="package-price">$' + pkg.price + '</div>';
+                grid.appendChild(card);
+            });
+        }
+        function check1() { document.getElementById('step1Btn').disabled = !(state.pkg && state.racers); }
+
+        function renderCalendar() {
+            const year = currentMonth.getFullYear(), month = currentMonth.getMonth();
+            document.getElementById('monthYear').textContent = currentMonth.toLocaleDateString('en-AU', { month:'long', year:'numeric' });
+            const firstDay = new Date(year, month, 1), daysInMonth = new Date(year, month+1, 0).getDate(), startDow = firstDay.getDay();
+            const cal = document.getElementById('calendar'); cal.innerHTML = '';
+            ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => { const h = document.createElement('div'); h.className = 'calendar-day-header'; h.textContent = d; cal.appendChild(h); });
+            for (let i = 0; i < startDow; i++) { const e = document.createElement('div'); e.className = 'calendar-day other-month'; cal.appendChild(e); }
+            const today = new Date(); today.setHours(0,0,0,0);
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dt = new Date(year, month, day);
+                const ds = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+                const btn = document.createElement('button'); btn.className = 'calendar-day'; btn.textContent = day;
+                if (dt < today) btn.classList.add('unavailable');
+                else {
+                    btn.onclick = () => { state.date = ds; state.time = null; document.getElementById('step3Btn').disabled = true; renderCalendar(); loadAvailability(ds); document.getElementById('step2Btn').disabled = false; };
+                    if (ds === state.date) btn.classList.add('selected');
+                }
+                cal.appendChild(btn);
+            }
+        }
+
+        async function loadAvailability(date) {
+            try {
+                const r = await fetch('/api/availability?date=' + date);
+                const j = await r.json();
+                slots = {};
+                if (j.counts) Object.keys(j.counts).forEach(t => { slots[date + '_' + t] = j.counts[t]; });
+            } catch(e) { console.error('availability failed', e); slots = {}; }
+            renderTimes();
+        }
+
+        function renderTimes() {
+            if (!state.date) return;
+            const d = new Date(state.date + 'T00:00:00'), h = hours[d.getDay()];
+            const times = [];
+            for (let hr = h.o; hr < h.c; hr++) for (let min = 0; min < 60; min += 15) times.push({ hr, min });
+            const box = document.getElementById('times'); box.innerHTML = '';
+            times.forEach(t => {
+                const time = String(t.hr).padStart(2,'0') + ':' + String(t.min).padStart(2,'0');
+                const dhr = t.hr > 12 ? t.hr - 12 : (t.hr === 0 ? 12 : t.hr);
+                const ap = t.hr >= 12 ? 'PM' : 'AM';
+                const booked = slots[state.date + '_' + time] || 0;
+                const available = MAX_SPOTS - booked;
+                const hasSpace = available >= state.racers;
+                let txt = available > 8 ? available + ' spots' : (available > 2 ? available + ' spots left' : (available > 0 ? available + ' spot' + (available===1?'':'s') + ' left!' : 'Full'));
+                const btn = document.createElement('button');
+                btn.className = 'time-btn' + (hasSpace ? '' : ' unavailable');
+                btn.disabled = !hasSpace;
+                const urg = (available > 0 && available <= 2) ? ' urgent' : '';
+                btn.innerHTML = '<span>' + dhr + ':' + String(t.min).padStart(2,'0') + ' ' + ap + '</span><span class="time-availability' + urg + '">' + txt + '</span>';
+                if (hasSpace) { btn.onclick = () => { state.time = time; renderTimes(); document.getElementById('step3Btn').disabled = false; }; if (time === state.time) btn.classList.add('active'); }
+                box.appendChild(btn);
+            });
+        }
+
+        function prevMonth() { currentMonth.setMonth(currentMonth.getMonth() - 1); renderCalendar(); }
+        function nextMonth() { currentMonth.setMonth(currentMonth.getMonth() + 1); renderCalendar(); }
+
+        function totals() { const sub = state.price * state.racers, fee = Math.round((sub*0.026+0.20)*100)/100, tot = Math.round((sub+fee)*100)/100; return { sub, fee, tot }; }
+        function updatePrice() {
+            if (!state.price) { ['pricePerRacer','subtotal','fee','total'].forEach(id => document.getElementById(id).textContent = '$0.00'); document.getElementById('priceRacers').textContent = state.racers; return; }
+            const t = totals();
+            document.getElementById('pricePerRacer').textContent = '$' + state.price.toFixed(2);
+            document.getElementById('priceRacers').textContent = state.racers;
+            document.getElementById('subtotal').textContent = '$' + t.sub.toFixed(2);
+            document.getElementById('fee').textContent = '$' + t.fee.toFixed(2);
+            document.getElementById('total').textContent = '$' + t.tot.toFixed(2);
+        }
+        function fTime(time) { const [hr,min] = time.split(':'); const h = parseInt(hr); const dhr = h>12?h-12:(h===0?12:h); return dhr + ':' + min + ' ' + (h>=12?'PM':'AM'); }
+        function fDate(ds) { return new Date(ds+'T00:00:00').toLocaleDateString('en-AU',{year:'numeric',month:'long',day:'numeric'}); }
+        function updateSummary() {
+            document.getElementById('sumService').textContent = state.pkg ? (services[state.service].name + ' - ' + state.pkg) : '-';
+            document.getElementById('sumDate').textContent = state.date ? new Date(state.date+'T00:00:00').toLocaleDateString('en-AU',{month:'short',day:'numeric',year:'numeric'}) : '-';
+            document.getElementById('sumTime').textContent = state.time ? fTime(state.time) : '-';
+            document.getElementById('sumRacers').textContent = state.racers + (state.racers===1?' Racer':' Racers');
+        }
+
+        function validateBooking() {
+            if (!state.pkg) return 'Please choose an experience and package.';
+            if (!state.date) return 'Please select a date.';
+            if (!state.time) return 'Please select a time.';
+            if (!val('name') || !val('email') || !val('phone')) return 'Please fill in all contact fields.';
+            if (!val('email').includes('@')) return 'Please enter a valid email.';
+            return null;
+        }
+        function showPayError(msg){ const b = document.getElementById('error'); b.textContent = '\u274C ' + msg; b.style.display = 'block'; }
+        function hidePayError(){ document.getElementById('error').style.display = 'none'; }
+
+        function renderPayPalButtons() {
+            if (paypalRendered || typeof paypal === 'undefined') return;
+            paypalRendered = true;
+            paypal.Buttons({
+                style: { layout:'vertical', color:'blue', shape:'rect', label:'paypal', height:45 },
+                onClick: (data, actions) => {
+                    payErrorShown = false;
+                    const err = validateBooking();
+                    if (err) { showPayError(err); payErrorShown = true; return actions.reject(); }
+                    hidePayError();
+                    return actions.resolve();
+                },
+                createOrder: async () => {
+                    const payload = { service: state.service, pkg: state.pkg, racers: state.racers, date: state.date, time: state.time, name: val('name'), email: val('email'), phone: val('phone') };
+                    const r = await fetch('/api/create-order', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+                    const j = await r.json();
+                    if (!r.ok || !j.orderID) { showPayError(j.error || 'Could not start payment.'); payErrorShown = true; throw new Error(j.error || 'create order failed'); }
+                    return j.orderID;
+                },
+                onApprove: async (data) => {
+                    document.getElementById('payProcessing').style.display = 'block';
+                    try {
+                        const r = await fetch('/api/capture-order', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ orderID: data.orderID }) });
+                        const j = await r.json();
+                        if (!r.ok || !j.booking) throw new Error(j.error || 'capture failed');
+                        showConfirmation(j.booking);
+                    } catch (e) {
+                        console.error(e);
+                        errorPage('Your payment went through but we hit a problem saving the booking. Please call us on 08 7086 6666 with reference ' + data.orderID + ' and we will sort it out.');
+                    } finally { document.getElementById('payProcessing').style.display = 'none'; }
+                },
+                onCancel: (data) => {
+                    if (data && data.orderID) fetch('/api/cancel-order', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ orderID: data.orderID }) }).catch(()=>{});
+                    errorPage('You cancelled the PayPal payment. Your booking was not completed. Please try again.');
+                },
+                onError: (err) => { console.error('PayPal error:', err); if (payErrorShown) return; errorPage('Something went wrong starting the payment. Please try again.'); }
+            }).render('#paypal-button-container');
+        }
+
+        function showConfirmation(b) {
+            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+            document.getElementById('confirmationStep').classList.add('active');
+            document.getElementById('confOrderNum').textContent = '#' + String(b.ref || '').slice(-8).toUpperCase();
+            document.getElementById('confService').textContent = b.service || '-';
+            document.getElementById('confDate').textContent = b.date ? fDate(b.date) : '-';
+            document.getElementById('confTime').textContent = b.time ? fTime(b.time) : '-';
+            document.getElementById('confRacers').textContent = b.racers + (b.racers===1?' Racer':' Racers');
+            document.getElementById('confEmail').textContent = b.email || '-';
+            document.getElementById('confTotal').textContent = '$' + Number(b.total).toFixed(2);
+            window.scrollTo(0,0);
+        }
+    </script>
+</body>
+</html>
